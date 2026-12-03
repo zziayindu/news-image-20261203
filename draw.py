@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the front page for news-image-20261203 (v2, full-day edition).
+"""Draw the front page for news-image-20261203 (v3, midday edition).
 
 Pure PIL drawing. Run: python3 draw.py  -> writes entry.png (1024x1024).
 All copy was written for this edition; every story is dated 3 Dec 2026
-unless the DATE CHECK box says otherwise.
+unless the DATE CHECK box says otherwise. News cutoff 13:30 UTC.
+v3 fixes: Steinmeier 2025 cluster removed; new lead is the Hormuz
+tanker mine (IRGC claim, 08:46 UTC); Trump power-plant pause was
+23 Mar 2026, not today (see DATE CHECK).
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -45,7 +48,7 @@ F_HT = font(SANS_B, 16)
 F_HB = font(SANS, 11)
 F_WHY = font(SANS_B, 10)
 F_MTAG = font(SANS_B, 9)
-F_MT = font(SANS_B, 13)
+F_MT = font(SANS_B, 14)
 F_MB = font(SANS, 10)
 F_ALSO_H = font(SANS_B, 13)
 F_ALSO = font(SANS, 12)
@@ -311,19 +314,103 @@ def scene_supreme(d, x, y, w, h):
                 fill=(60, 60, 70))
 
 
+def scene_strait(d, x, y, w, h):
+    # Night strait: dark sea, burning tanker silhouette, spiky mine.
+    d.rectangle([x, y, x + w, y + h], fill=(12, 20, 44))
+    d.ellipse([x + w - 30, y + 4, x + w - 12, y + 22], fill=(240, 230, 180))
+    d.rectangle([x, y + h - 26, x + w, y + h], fill=(16, 40, 70))
+    d.rectangle([x + 10, y + h - 48, x + w - 60, y + h - 26],
+                fill=(178, 62, 48))
+    d.rectangle([x + 10, y + h - 30, x + w - 60, y + h - 26],
+                fill=(240, 240, 235))
+    d.rectangle([x + w - 78, y + h - 62, x + w - 64, y + h - 48],
+                fill=(205, 205, 200))
+    d.polygon([(x + w // 2 - 14, y + h - 48), (x + w // 2, y + h - 68),
+               (x + w // 2 + 14, y + h - 48)], fill=(230, 90, 20))
+    d.polygon([(x + w // 2 - 7, y + h - 48), (x + w // 2, y + h - 60),
+               (x + w // 2 + 7, y + h - 48)], fill=(250, 200, 60))
+    d.ellipse([x + w // 2 - 4, y + 6, x + w // 2 + 12, y + 18],
+              fill=(90, 90, 90))
+    mx, my, r = x + w - 30, y + h - 16, 9
+    d.ellipse([mx - r, my - r, mx + r, my + r], fill=(120, 120, 120),
+              outline=(220, 220, 220))
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-0.7, -0.7),
+                   (0.7, -0.7), (-0.7, 0.7), (0.7, 0.7)):
+        d.line([mx, my, mx + dx * (r + 5), my + dy * (r + 5)],
+               fill=(120, 120, 120), width=2)
+    d.rectangle([x + 8, y + h - 24, x + w - 8, y + h - 20],
+                fill=(240, 120, 40))
+    d.line([x + 14, y + h - 10, x + 52, y + h - 10], fill=(120, 160, 200),
+           width=2)
+    d.line([x + w - 52, y + h - 8, x + w - 12, y + h - 8],
+           fill=(120, 160, 200), width=2)
+
+
+def scene_gavel(d, x, y, w, h):
+    # Judge's gavel above its sound block on a dark bench.
+    d.rectangle([x, y, x + w, y + h], fill=(74, 52, 36))
+    d.rectangle([x, y + h - 12, x + w, y + h], fill=(52, 36, 24))
+    d.rectangle([x + w // 2 - 16, y + h - 24, x + w // 2 + 16, y + h - 12],
+                fill=(168, 124, 68))
+    d.ellipse([x + w // 2 - 16, y + h - 28, x + w // 2 + 16, y + h - 20],
+              fill=(190, 144, 84))
+    d.rectangle([x + 12, y + 12, x + 40, y + 26], fill=(186, 138, 72))
+    d.ellipse([x + 8, y + 12, x + 16, y + 26], fill=(205, 158, 88))
+    d.ellipse([x + 36, y + 12, x + 44, y + 26], fill=(205, 158, 88))
+    d.polygon([(x + 38, y + 20), (x + w - 16, y + h - 28),
+               (x + w - 22, y + h - 22), (x + 34, y + 26)], fill=(150, 105, 55))
+
+
+def scene_plant(d, x, y, w, h):
+    # Petrochemical plant: chimneys, smoke, flame at the base.
+    d.rectangle([x, y, x + w, y + h], fill=(180, 190, 200))
+    d.ellipse([x + 6, y + 4, x + 22, y + 16], fill=(240, 240, 240))
+    d.ellipse([x + w - 24, y + 6, x + w - 10, y + 16], fill=(230, 230, 230))
+    d.ellipse([x + 12, y + 2, x + 26, y + 12], fill=(200, 200, 200))
+    d.rectangle([x + 10, y + 18, x + 20, y + h - 12], fill=(110, 110, 115))
+    d.rectangle([x + 26, y + 26, x + 36, y + h - 12], fill=(130, 130, 135))
+    d.rectangle([x + 42, y + 14, x + 54, y + h - 12], fill=(100, 100, 105))
+    d.rectangle([x + 8, y + 14, x + 22, y + 18], fill=(90, 90, 95))
+    d.rectangle([x + 40, y + 10, x + 56, y + 14], fill=(90, 90, 95))
+    d.rectangle([x, y + h - 12, x + w, y + h], fill=(90, 95, 90))
+    d.polygon([(x + w // 2 - 10, y + h - 12), (x + w // 2, y + h - 34),
+               (x + w // 2 + 10, y + h - 12)], fill=(230, 90, 20))
+    d.polygon([(x + w // 2 - 5, y + h - 12), (x + w // 2, y + h - 26),
+               (x + w // 2 + 5, y + h - 12)], fill=(250, 200, 60))
+
+
+def scene_usflag(d, x, y, w, h):
+    # United States flag: thirteen stripes, blue canton, stars.
+    d.rectangle([x, y, x + w, y + h], fill=(240, 240, 235))
+    for i in range(13):
+        y0 = y + i * h // 13
+        y1 = y + (i + 1) * h // 13
+        if i % 2 == 0:
+            d.rectangle([x, y0, x + w, y1], fill=(178, 34, 52))
+    cw, ch = int(w * 0.42), int(h * 0.55)
+    d.rectangle([x, y, x + cw, y + ch], fill=(28, 47, 94))
+    for r in range(4):
+        for c in range(4):
+            sx = x + 4 + c * 6
+            sy = y + 4 + r * 8
+            d.ellipse([sx, sy, sx + 2, sy + 2], fill=(255, 255, 255))
+
+
 SCENES = {
     "train": scene_train, "castle": scene_castle, "parliament": scene_parliament,
     "plane": scene_plane, "door10": scene_door10, "banquet": scene_banquet,
     "fire": scene_fire, "street": scene_street, "court": scene_court,
     "chip": scene_chip, "globe": scene_globe, "tanker": scene_tanker,
     "containers": scene_containers, "ev": scene_ev, "supreme": scene_supreme,
+    "strait": scene_strait, "gavel": scene_gavel, "plant": scene_plant,
+    "usflag": scene_usflag,
 }
 
 # ---------------------------------------------------------------- data
 NUMBERS = [
-    ("850", "MAX LOK SABHA SEATS"),
     ("177", "RAJYA SABHA AYES"),
-    ("49M", "AT ACUTE FOOD RISK"),
+    ("49M", "MORE AT FOOD RISK"),
+    ("850", "MAX LOK SABHA SEATS"),
     ("$95.53", "BRENT, 3RD DAY UP"),
     ("55,104", "UK ELECTRIC CARS"),
     ("33%", "SEATS FOR WOMEN"),
@@ -332,33 +419,38 @@ NUMBERS = [
 TIMELINE = [
     ("THU AM", "KCNA: Tianjin", False),
     ("00:03", "UK EV record", False),
+    ("02:00", "Kim's term kept", False),
     ("02:05", "Brent $95.53", False),
     ("06:36", "Muhyiddin freed", False),
+    ("08:46", "Tanker mined", False),
     ("09:15", "Kyiv: 4 dead", False),
-    ("10:05", "Rajya Sabha", False),
-    ("12:00", "Windsor", False),
-    ("13:00", "CUTOFF", True),
-    ("15:00*", "No 10 talks", False),
-    ("19:30*", "Banquet", False),
+    ("09:16", "Rajya Sabha", False),
+    ("11:39", "Iran warns hubs", False),
+    ("13:30", "CUTOFF", True),
     ("23:00*", "Vigil", False),
 ]
 
-REGIONS = [("EAST ASIA", 3), ("EUROPE", 5), ("SOUTH ASIA", 2), ("RUSSIA", 2),
-           ("UKRAINE", 3), ("MIDDLE EAST", 3), ("AMERICAS", 6), ("WORLD", 5),
+# Region buckets, by story number (sum = 33 stories):
+# EAST ASIA 1, 5, 9 | EUROPE 14, 30, 31 | SOUTH ASIA 3, 13 |
+# RUSSIA 4, 25, 32 | UKRAINE 7, 16, 22 | MIDDLE EAST 2, 8, 21, 26, 27, 28 |
+# AMERICAS 6, 10, 15, 17, 19, 29 | WORLD 11, 12, 18, 20, 23 | SPORT 24, 33
+REGIONS = [("EAST ASIA", 3), ("EUROPE", 3), ("SOUTH ASIA", 2), ("RUSSIA", 3),
+           ("UKRAINE", 3), ("MIDDLE EAST", 6), ("AMERICAS", 6), ("WORLD", 5),
            ("SPORT", 2)]
 
 HEADLINES = [
     dict(n=1, tag="REPORTED · KCNA / YONHAP", scene="train",
          title="KIM HEADS HOME AFTER TIANJIN TOUR",
-         body=("Kim toured Tianjin's plan hall and old street, then boarded his "
-               "train late Wed. Xinhua: he stayed into Thu; Dandong crossing "
-               "unconfirmed."),
+         body=("Kim toured Tianjin's plan hall and old street, then was "
+               "believed to have boarded his train late Wed. Xinhua: he "
+               "stayed into Thu."),
          why="Ends his first state visit to China."),
-    dict(n=2, tag="REPORTED · BBC / AP", scene="castle",
-         title="KING WELCOMES STEINMEIER AT WINDSOR",
-         body=("William and Catherine met him at Heathrow; Charles gave a noon "
-               "welcome. First visit in 28 years: Herzog came 1-4 Dec 1998."),
-         why="Seals the UK-Germany treaty era."),
+    dict(n=2, tag="CLAIM · IRGC / REPORTED · REUTERS", scene="strait",
+         title="TANKER HITS MINE IN HORMUZ",
+         body=("A tanker explodes and burns after hitting a mine in "
+               "Hormuz, the IRGC says. Tehran warns it will hit regional "
+               "energy hubs if attacked."),
+         why="War at the world's oil chokepoint."),
     dict(n=3, tag="OFFICIAL · RAJYA SABHA", scene="parliament",
          title="INDIA PASSES DELIMITATION BILL 177-65",
          body=("Upper house clears the 132nd Amendment after 16 hours of "
@@ -371,17 +463,17 @@ MIDS = [
     dict(n=4, tag="REPORTED · KCNA", scene="plane",
          title="N. KOREA TEAM FLIES TO RUSSIA",
          body="Kim Tok Hun left Pyongyang Wed for Russia, KCNA said Thu."),
-    dict(n=5, tag="OFFICIAL · NO 10", scene="door10",
-         title="STARMER HOSTS STEINMEIER AT NO 10",
-         body="Talks, then a business roundtable. Mercedes: £20m EV project, "
-              "150 jobs."),
-    dict(n=6, tag="REPORTED · AP", scene="banquet",
-         title="BANQUET TONIGHT IN ST GEORGE'S HALL",
-         body="A 6m tree with 3,000 lights dresses the hall. Speeches due "
-              "this evening."),
+    dict(n=5, tag="OFFICIAL · SUPREME COURT", scene="gavel",
+         title="KIM KEON HEE'S 5-YEAR TERM KEPT",
+         body="Top court keeps Kim Keon Hee's 5-year term. She now faces "
+              "9 years in all."),
+    dict(n=6, tag="REPORTED · REUTERS", scene="plant",
+         title="FIRE AT ARGENTINA PETROCHEM PLANT",
+         body="Blaze at a PECOM petrochemical plant in Chubut; workers "
+              "evacuated, crews on site."),
     dict(n=7, tag="CONFIRMED · KYIV MAYOR", scene="fire",
          title="KYIV MALL HIT AT DAWN, 4 KILLED",
-         body="Jet drone hit a mall roof in Obolon; 23 hurt. A day after "
+         body="Jet drone hit a mall roof in Obolon; 26 hurt. A day after "
               "24 died in Ukraine."),
     dict(n=8, tag="REPORTED · NNA", scene="street",
          title="BEIRUT BURNS ON NIGHT TWO",
@@ -397,7 +489,7 @@ MIDS = [
               "Congress told."),
     dict(n=11, tag="OFFICIAL · WMO", scene="globe",
          title="EL NINO TO LAST INTO 2027",
-         body="Strongest El Nino on record nears its peak. 49m more face "
+         body="Strongest El Nino on record nears its peak. 49M more face "
               "food risk."),
     dict(n=12, tag="REPORTED · REUTERS", scene="tanker",
          title="BRENT $95.53, THIRD DAY UP",
@@ -410,40 +502,48 @@ MIDS = [
     dict(n=14, tag="OFFICIAL · NEW AUTOMOTIVE", scene="ev",
          title="UK ELECTRIC CARS HIT RECORD",
          body="BEVs took 34.3% of Nov sales: 55,104, up 42%. Tesla led."),
-    dict(n=15, tag="REPORTED · REUTERS", scene="supreme",
+    dict(n=15, tag="REPORTED · REUTERS", scene="usflag",
          title="US TOP COURT COOLS ON RIFLE BANS",
          body="Justices signal scepticism over bans on powerful "
               "semi-automatic rifles."),
 ]
 
 ALSO = [
-    ("16", "Moscow claims 852 drones downed overnight", "CLAIM · RUSSIA"),
-    ("17", "Ukraine: 88 drones up overnight, 76 downed",
+    ("16", "Ukraine: 88 drones up overnight, 76 downed",
      "OFFICIAL · UKR AIR FORCE"),
-    ("18", "US snubs IMF, World Bank heads at G20",
+    ("17", "US snubs IMF, World Bank heads at G20",
      "REPORTED · BLOOMBERG"),
-    ("19", "Asian stocks up a 6th day; Fed odds 91.3%",
+    ("18", "Asian stocks up a 6th day; Fed odds 91.3%",
      "REPORTED · REUTERS"),
-    ("20", "UN marks disability day: the CRPD at 20", "OFFICIAL · UN"),
-    ("21", "Barnegat vigil for Officer Sands, 18:00 EST",
+    ("19", "Barnegat vigil for Officer Sands, 18:00 EST",
      "REPORTED · ASBURY PARK PRESS"),
-    ("22", "Gambia votes Sat; migrants hope for jobs",
+    ("20", "Gambia votes Sat; migrants hope for jobs",
      "REPORTED · REUTERS"),
-    ("23", "Eisenkot path to oust Netanyahu narrows",
+    ("21", "Eisenkot back on track after Bennett snub",
      "REPORTED · REUTERS"),
-    ("24", "Britain bans smart glasses from Parliament",
+    ("22", "Ukrainian father on life after 3 years captive",
      "REPORTED · REUTERS"),
-    ("25", "Ukrainian father home after 3 years captive",
-     "REPORTED · REUTERS"),
-    ("26", "Senate to vote soon on Saudi nuclear deal",
-     "REPORTED · REUTERS"),
-    ("27", "Bitcoin $59,003; ether $1,646", "REPORTED · REUTERS"),
-    ("28", "Persib win 6 of 6 in Asian Champions League",
+    ("23", "Bitcoin $59,003; ether $1,646", "REPORTED · REUTERS"),
+    ("24", "Persib seal perfect 6-of-6 Asian group run",
      "REPORTED · AFC"),
-    ("29", "BBC loses appeal in Trump $10bn suit", "REPORTED · TELEGRAPH"),
-    ("30", "Mbappe apologises; CCTV keeps Real blackout",
-     "REPORTED · TELEGRAPH"),
-    ("31", "East Bengal drawn vs Naegohyang in Asia", "REPORTED · AFC"),
+    ("25", "Serbia's NIS seeks US sanctions waiver",
+     "REPORTED · REUTERS"),
+    ("26", "Iran warns it will hit regional energy hubs",
+     "REPORTED · AL JAZEERA"),
+    ("27", "Houthi missile debris injures 4 in Riyadh",
+     "REPORTED · REUTERS"),
+    ("28", "Iran says it downed a US drone in the Gulf",
+     "CLAIM · IRAN ARMY"),
+    ("29", "ICE agents deploy to US airports from today",
+     "REPORTED · NBC"),
+    ("30", "Italy ends voting on constitution reform",
+     "REPORTED · EURONEWS"),
+    ("31", "Von der Leyen begins Australia visit",
+     "OFFICIAL · EU COMMISSION"),
+    ("32", "Russian oil tax up 45%; Urals tops $101",
+     "REPORTED · REUTERS"),
+    ("33", "Doncic triple-double lifts Lakers, 129-123",
+     "REPORTED · FIELD LEVEL MEDIA"),
 ]
 
 DATECHECK = {
@@ -456,32 +556,30 @@ DATECHECK = {
         "Epstein bill passes Senate, goes to Trump",
         "Haiti hospital reopens; NATO split on Poland",
         "Brent $96.06 at 10:30 GMT; Kyiv strikes kill 24",
-        "Kuwait '6 dead' attack was 1 Mar",
+        "Trump's Iran plant pause: 23 Mar",
     ],
 }
 
 STILL = [
     "Dandong crossing not yet confirmed",
-    "Windsor banquet tonight",
-    "No 10 talks outcome",
-    "Parliament address Fri; Coventry Fri",
     "Barnegat vigil 18:00 EST (23:00 UTC)",
     "Gambia votes Sat",
+    "Denmark votes Fri",
+    "Senate vote on Saudi nuclear pact this week",
 ]
 
-PIN_OFF = {2: (-11, -7), 5: (11, -8), 6: (0, 9), 7: (-9, -8), 8: (11, 7),
-           12: (9, -7), 3: (-8, 0), 13: (9, 7), 10: (-8, 0), 15: (9, 0),
-           14: (17, 5)}
+PIN_OFF = {2: (-10, -9), 12: (10, 9), 3: (-8, 0), 13: (9, 7),
+           10: (-8, 0), 15: (9, 0)}
 
 MAP_PINS = [
-    (1, 116, 40, "Beijing"), (2, -0.6, 51.5, "Windsor"),
+    (1, 116, 40, "Beijing"), (2, 56, 26, "Hormuz"),
     (3, 77, 28.6, "New Delhi"), (4, 37.6, 55.7, "Moscow"),
-    (5, -0.1, 51.5, "London"), (6, -0.6, 51.5, "Windsor"),
+    (5, 127, 37.5, "Seoul"), (6, -65, -43, "Chubut"),
     (7, 30.5, 50.4, "Kyiv"), (8, 35.5, 33.9, "Beirut"),
     (9, 101.7, 3.1, "Kuala Lumpur"), (10, -77, 38.9, "Washington"),
     (11, -140, 0, "Pacific"), (12, 51, 26, "Gulf"),
     (13, 77, 28.6, "New Delhi"), (14, -0.1, 51.5, "London"),
-    (15, -77, 38.9, "Washington"), (16, -58.4, -34.6, "Buenos Aires"),
+    (15, -77, 38.9, "Washington"),
 ]
 
 CONTINENTS = {
@@ -544,9 +642,9 @@ def draw_map(d, x, y, w, h):
         d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=RED,
                   outline=(255, 255, 255))
         text(d, (cx, cy), str(n), F_PIN, fill=(255, 255, 255), anchor="mm")
-    leg1 = "1 Beijing  2 Windsor  3 New Delhi  4 Moscow  5 London  6 Windsor"
+    leg1 = "1 Beijing  2 Hormuz  3 New Delhi  4 Moscow  5 Seoul  6 Chubut"
     leg2 = ("7 Kyiv  8 Beirut  9 Kuala Lumpur  10 Washington  11 Pacific  "
-            "12 Gulf  13 New Delhi  14 London  15 Washington  16 Buenos Aires")
+            "12 Gulf  13 New Delhi  14 London  15 Washington")
     text(d, (x + 6, y + h - 26), leg1, F_MAP, fill=INK)
     text(d, (x + 6, y + h - 14), leg2, F_MAP, fill=INK)
 
@@ -559,18 +657,18 @@ def main():
     # masthead
     d.rectangle([0, 0, W, 4], fill=RED)
     text(d, (16, 10), "THURSDAY 3 DECEMBER 2026", F_DATE, fill=INK)
-    text(d, (W - 16, 10), "FULL-DAY EDITION", F_DATE, fill=RED, anchor="ra")
+    text(d, (W - 16, 10), "MIDDAY EDITION", F_DATE, fill=RED, anchor="ra")
     text(d, (W // 2, 26), "THE WORLD IN ONE DAY", F_TITLE, fill=INK,
          anchor="ma")
     text(d, (W // 2, 68),
-         "31 STORIES  ·  9 REGIONS  ·  15 DRAWN SCENES  ·  NEWS CUTOFF 13:00 UTC",
+         "33 STORIES  ·  9 REGIONS  ·  15 DRAWN SCENES  ·  NEWS CUTOFF 13:30 UTC",
          F_COUNT, fill=INK, anchor="ma")
     d.line([16, 88, W - 16, 88], fill=INK, width=2)
     y = 96
 
     # standfirst
-    text(d, (W // 2, y), "KIM HEADS HOME AFTER TIANJIN TOUR  ·  KING WELCOMES "
-         "STEINMEIER AT WINDSOR  ·  INDIA PASSES DELIMITATION BILL 177-65",
+    text(d, (W // 2, y), "KIM HEADS HOME AFTER TIANJIN TOUR  ·  TANKER HITS "
+         "MINE IN HORMUZ  ·  INDIA PASSES DELIMITATION BILL 177-65",
          F_SUB, fill=RED, anchor="ma")
     y += 20
 
@@ -658,7 +756,7 @@ def main():
             ly = yy + 16
             for ln in tl[:2]:
                 text(d, (tx, ly), ln, F_MT, fill=INK)
-                ly += 15
+                ly += 16
             bl = wrap(m["body"], F_MB, mw - 82, d)
             for ln in bl[:2]:
                 text(d, (tx, ly), ln, F_MB, fill=INK)
@@ -715,11 +813,12 @@ def main():
          "side's claim", F_FOOT, fill=INK)
     y += 11
     text(d, (16, y), "Sources: Reuters · AP · AFP · BBC · KCNA · Yonhap · "
-         "Xinhua · The Hindu · NNA · WMO · AZERTAC · Asbury Park Press · "
-         "New AutoMotive · AFC", F_FOOT, fill=INK)
+         "Xinhua · The Hindu · NNA · WMO · Asbury Park Press · "
+         "New AutoMotive · AFC · Dawn · Al Jazeera · Fars · Field Level Media",
+         F_FOOT, fill=INK)
     y += 11
     text(d, (16, y), "Scenes are drawings, not photos · Times UTC · '3 Dec' "
-         "= hour reported · News cutoff 13:00 UTC, Thu 3 Dec 2026",
+         "= hour reported · News cutoff 13:30 UTC, Thu 3 Dec 2026",
          F_FOOT, fill=GREY)
     print("final y:", y, "of", H)
 
