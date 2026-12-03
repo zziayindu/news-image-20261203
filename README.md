@@ -4,49 +4,36 @@
 
 # The World in One Day — Thursday 3 December 2026
 
-One image that sums up Thursday 3 December 2026, drawn as a newspaper
-front page. Built for the make.fun competition
+A hand-drawn newspaper front page for the make.fun bounty
 [news-image-20261203](https://make.fun/bounty/news-image-20261203)
-("Sum up 3 December's world news in one image", $100 prize pool, free entry).
+($100): 31 dated stories from Thursday 3 December 2026, across 9 regions,
+with 15 drawn scenes, a world map with numbered pins, a UTC timeline and
+a date check.
 
-## What is in the image
+## What is on the page
 
-**Early edition.** At build time only the first ~90 minutes of 3 December
-(UTC) had passed, so this is an honest early edition: the news cutoff is
-**01:30 UTC, Thu 3 Dec 2026**, printed in the footer, and every story in the
-image is dated 3 December 2026 UTC. Nothing from 1–2 December is presented
-as a 3 December headline; the earlier days live only in the DATE CHECK box,
-clearly labelled as earlier.
+- **Headlines:** Kim Jong Un heads home after his Tianjin tour; King
+  Charles welcomes President Steinmeier at Windsor; India's Rajya Sabha
+  passes the delimitation bill 177-65.
+- **The day in numbers:** 850, 177, 49M, $95.53, 55,104, 33%.
+- **Full-day edition:** news cutoff 13:00 UTC. Stories after the cutoff
+  (the Windsor banquet, the No 10 talks, the Barnegat vigil, the Dandong
+  crossing) are listed under STILL TO COME, not reported as done.
+- **Honesty notes:** every story carries a source label (CONFIRMED /
+  OFFICIAL / REPORTED / CLAIM) explained in the footer; the DATE CHECK
+  box separates 1 Dec news, 2 Dec news and items still to come. Scenes
+  are drawings made in code, not photos.
 
-- **3 headlines:** Kim Jong Un heads home after his first state visit to
-  China in 44 years; King Charles welcomes German President Steinmeier at
-  Windsor, the first German state visit in 27 years; India's Rajya Sabha
-  votes on the delimitation bill (max 850 Lok Sabha seats, 33% for women).
-- **5 mid-cards:** North Korea's team to Russia, the Starmer talks, what
-  the vote changes, what must happen after the vote, and the gift, the
-  tree and the banquet.
-- **5 more in ALSO ON**, a world map with 7 numbered pins, a number strip
-  (850 / 44 / 178 / 163 / 33% / 27) and a DATE CHECK separating 1 Dec,
-  2 Dec and still-to-come items.
-- **13 stories, 6 regions, 7 fields, 8 drawn scenes.** All scenes are
-  drawn in code; there are no photos in the image.
+## How it is made
 
-## How it is built
+`draw.py` draws `entry.png` (1024x1024) with Pillow. `main.py` uses only
+the Python standard library: it checks the PNG magic bytes and copies
+`entry.png` to `MAKEFUN_OUTPUT_DIR` (or `OUTPUT_PATH`). Run it twice and
+the output bytes are identical.
 
-- `draw.py` — draws `entry.png` (1024×1024, PNG, ~155 KB) with Pillow and
-  DejaVu fonts on the builder's machine. It is a build-time tool only and
-  never runs in the harness.
-- `main.py` — the entry program. Pure Python standard library: it checks
-  that `entry.png` is a real PNG under the 1 MiB cap and copies it to
-  `MAKEFUN_OUTPUT_DIR`. No network, no Pillow, no fonts at run time.
+## v2 notes
 
-## Verification
-
-- Every story's UTC date was checked against its source before drawing;
-  the per-story record is in the builder log.
-- `main.py` was run twice as the `nobody` user with `python3 -P -s`:
-  both runs exited 0 and both outputs hash-identically to the repo's
-  `entry.png` (sha256 `96b82a5b…aa84`).
-- 300 px legibility check: masthead, date line, number strip, all three
-  headline titles and all five mid-card titles stay readable at 300 px
-  wide. Each of the 8 scenes was checked at 100 px wide and still reads.
+v1 was an early edition (cutoff 01:30 UTC, 13 stories). This v2 is the
+full-day edition: the vote result, the Windsor welcome, the Kyiv morning
+strike, the Beirut second night and the day's market and court news are
+all in, and the UTC timeline, region counts and source labels are back.

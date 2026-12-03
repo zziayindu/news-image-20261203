@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
-"""news-image-20261203 entry program (harness program/v1).
+"""Copy the bundled front-page image to the grader output directory.
 
-Pure standard library. Copies this repo's entry.png into the directory
-named by MAKEFUN_OUTPUT_DIR. No network, no fonts, no Pillow here: the
-image is drawn once, on the builder's machine, by draw.py.
+Standard library only. The image is drawn offline by draw.py; this
+program only checks the PNG magic bytes and copies the file.
 """
-
 import os
 import shutil
 import sys
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
-MAX_BYTES = 1024 * 1024  # competition cap: at most 1 MiB
-
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get(
+        "OUTPUT_PATH")
     if not out_dir:
-        print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
+        sys.stderr.write("MAKEFUN_OUTPUT_DIR is not set\n")
         return 1
-    src = os.path.join(HERE, "entry.png")
+    if os.path.isfile(out_dir):
+        dest = out_dir
+    else:
+        os.makedirs(out_dir, exist_ok=True)
+        dest = os.path.join(out_dir, "entry.png")
     with open(src, "rb") as fh:
         head = fh.read(len(PNG_MAGIC))
     if head != PNG_MAGIC:
-        print("entry.png is not a PNG file", file=sys.stderr)
+        sys.stderr.write("entry.png is not a PNG file\n")
         return 1
-    if os.path.getsize(src) > MAX_BYTES:
-        print("entry.png is over the 1 MiB limit", file=sys.stderr)
+    shutil.copyfile(src, dest)
+    if os.path.getsize(dest) != os.path.getsize(src):
+        sys.stderr.write("copied entry.png has the wrong size\n")
         return 1
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
